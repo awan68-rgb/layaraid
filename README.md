@@ -1,6 +1,6 @@
 # Layara - Prakiraan Penjualan Tiket Bioskop
 
-Layara adalah proyek data science yang dibuat untuk mengikuti **JOINTS UGM 2026**.
+Layara adalah proyek data science yang dibuat tim saya akan lawan untuk mengikuti perlombaan **JOINTS UGM 2026** cabang data science.
 
 Proyek ini memprediksi jumlah tiket yang kemungkinan terjual pada **hari ke-4 sampai hari ke-10** setelah sebuah film tayang. Hasil prediksi lalu diubah menjadi rekomendasi yang mudah dipahami, misalnya apakah jumlah layar film perlu dipertahankan, dipantau, atau dikurangi.
 
