@@ -126,15 +126,20 @@ if D.GALAT:
 
 # ------------------------------------------------------------ BERANDA
 def p_beranda():
-    t = D.URUTAN[0]
-    f = D.FILMS[t]
-    meta = " · ".join(x for x in [" / ".join(f["genre"][:3]), f["umur"], f["sutradara"]] if x)
-    with st.container(key="klik_feat"):
-        st.markdown(f'<div class="feat" style="background:{warna(t)}"><div class="lab">Paling banyak diperkirakan laku</div>'
-                    f'<h2>{t}</h2><div class="meta">{meta}</div>'
-                    f'<div class="big"><b>{D.angka(f["total"])}</b><span>tiket diperkirakan terjual dalam 7 hari ke depan</span></div>'
-                    f'<span class="go">Lihat detail</span></div>', unsafe_allow_html=True)
-        st.button("Buka film", key="b_feat", on_click=buka_film, args=(t,))
+    top = D.URUTAN[:5]
+    sl = ""
+    for i, t in enumerate(top):
+        f = D.FILMS[t]
+        meta = " · ".join(x for x in [" / ".join(f["genre"][:3]), f["umur"], f["sutradara"]] if x)
+        sl += (f'<div class="slide{" on" if i == 0 else ""}" style="background:{warna(t)}">'
+               f'<div class="lab">Peringkat {i + 1} · perkiraan paling laku</div><h2>{t}</h2><div class="meta">{meta}</div>'
+               f'<div class="big"><b>{D.angka(f["total"])}</b><span>tiket diperkirakan terjual dalam 7 hari ke depan</span></div>'
+               f'<span class="go">Lihat detail</span></div>')
+    dots = "".join(f'<i data-i="{i}"{" class=on" if i == 0 else ""}></i>' for i in range(len(top)))
+    with st.container(key="hero"):
+        st.markdown(f'<div class="feat">{sl}<div class="dots">{dots}</div></div>', unsafe_allow_html=True)
+        for i, t in enumerate(top):
+            st.button(t, key=f"hb_{i}", on_click=buka_film, args=(t,))
 
     g = D.seri_gabungan()
     saran = D.hitung_saran()
@@ -358,32 +363,7 @@ if ss.notice:
     ss.notice = None
     st.markdown(f'<div class="toastbox"><b>{jd}</b><span>{msg}</span></div>', unsafe_allow_html=True)
 
+import json
 import streamlit.components.v1 as components
-components.html("""<script>
-(function(){
- var d=window.parent.document, w=window.parent;
- if(w.__layaraGerak){w.__layaraGerak();return;}
- function hitung(){
-  d.querySelectorAll('.stat b,.feat .big b').forEach(function(el){
-   if(el.dataset.n) return;
-   var t=el.textContent.trim(), n=parseInt(t.replace(/\\./g,''),10);
-   if(isNaN(n)) return; el.dataset.n=t;
-   var t0=null, dur=1100;
-   function f(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/dur,1), e=1-Math.pow(1-p,3);
-     el.textContent=Math.round(n*e).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.'); if(p<1) w.requestAnimationFrame(f); else el.textContent=t; }
-   w.requestAnimationFrame(f);
-  });
- }
- w.__layaraGerak=hitung;
- new w.MutationObserver(hitung).observe(d.body,{childList:true,subtree:true});
- d.addEventListener('mousemove',function(e){
-  var p=e.target.closest&&e.target.closest('[class*="st-key-klik_p"]'); 
-  d.querySelectorAll('.poster').forEach(function(x){ if(!p||!p.contains(x)) x.style.transform=''; });
-  if(!p) return; var x=p.querySelector('.poster'); if(!x) return;
-  var r=x.getBoundingClientRect(), px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
-  x.style.transform='perspective(700px) rotateX('+((0.5-py)*9)+'deg) rotateY('+((px-0.5)*9)+'deg) translateY(-4px)';
-  x.style.setProperty('--mx',(px*100)+'%'); x.style.setProperty('--my',(py*100)+'%');
- });
- hitung();
-})();
-</script>""", height=0)
+_JS = "\n(function(){\n var L=window.__lay={i:0,t:Date.now(),drag:false}, d=document, w=window;\n function hitung(){\n  d.querySelectorAll('.stat b,.feat .big b').forEach(function(el){\n   if(el.dataset.n) return;\n   var t=el.textContent.trim(), n=parseInt(t.replace(/\\./g,''),10);\n   if(isNaN(n)) return; el.dataset.n=t;\n   var t0=null;\n   function f(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/1100,1), e=1-Math.pow(1-p,3);\n     el.textContent=Math.round(n*e).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.'); if(p<1) w.requestAnimationFrame(f); else el.textContent=t; }\n   w.requestAnimationFrame(f);\n  });\n }\n function slides(){return d.querySelectorAll('.feat .slide');}\n function show(i){var s=slides(); if(!s.length)return; i=(i%s.length+s.length)%s.length; L.i=i; L.t=Date.now();\n  s.forEach(function(e,k){e.classList.toggle('on',k==i);});\n  d.querySelectorAll('.feat .dots i').forEach(function(e,k){e.classList.toggle('on',k==i);});}\n function sinkron(){var s=slides(); if(s.length&&!s[L.i%s.length].classList.contains('on')) show(L.i);}\n w.setInterval(function(){ if(Date.now()-L.t>=6000) show(L.i+1); },1000);\n var x0=null;\n function mulai(e,x){x0=(e.target.closest&&e.target.closest('.feat'))?x:null;}\n function selesai(x){ if(x0===null) return; var dx=x-x0; x0=null; if(Math.abs(dx)>50){L.drag=true; show(L.i+(dx<0?1:-1));} }\n d.addEventListener('mousedown',function(e){mulai(e,e.clientX);});\n d.addEventListener('mouseup',function(e){selesai(e.clientX);});\n d.addEventListener('touchstart',function(e){mulai(e,e.touches[0].clientX);},{passive:true});\n d.addEventListener('touchend',function(e){selesai(e.changedTouches[0].clientX);});\n d.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('.feat')) e.preventDefault();});\n d.addEventListener('click',function(e){\n  var f=e.target.closest&&e.target.closest('.feat'); if(!f) return;\n  if(L.drag){L.drag=false;return;}\n  var dot=e.target.closest('.dots i');\n  if(dot){show(parseInt(dot.dataset.i,10));return;}\n  var b=d.querySelector('.st-key-hb_'+L.i+' button'); if(b) b.click();\n });\n new w.MutationObserver(function(){hitung();sinkron();}).observe(d.body,{childList:true,subtree:true});\n hitung();\n})();\n"
+components.html("<script>(function(){var w=window.parent,d=w.document;if(w.__lay3)return;w.__lay3=1;var s=d.createElement('script');s.textContent=" + json.dumps(_JS) + ";d.head.appendChild(s);})();</script>", height=0)
